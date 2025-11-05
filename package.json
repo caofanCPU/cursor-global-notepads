@@ -1,0 +1,106 @@
+{
+  "name": "cursor-global-notepads",
+  "displayName": "Cursor Global Notepads",
+  "description": "Resume Cursor Notepad Sidebar",
+  "version": "1.1.2",
+  "publisher": "D8ger",
+  "icon": "pi.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/caofanCPU/cursor-global-notepads.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "keywords": ["notepad", "notes", "sidebar", "global", "markdown"],
+  "activationEvents": [
+    "onView:cursorGlobalNotepads"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "cursorGlobalNotepads",
+          "name": "D8ger NOTEPADS",
+          "icon": "media/pi.png"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "cursorGlobalNotepads.newFile",
+        "title": "New Note",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "cursorGlobalNotepads.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "cursorGlobalNotepads.setFolder",
+        "title": "Set D8ger Folder",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "cursorGlobalNotepads.deleteFile",
+        "title": "Delete"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "cursorGlobalNotepads.newFile",
+          "when": "view == cursorGlobalNotepads",
+          "group": "navigation"
+        },
+        {
+          "command": "cursorGlobalNotepads.refresh",
+          "when": "view == cursorGlobalNotepads",
+          "group": "navigation"
+        },
+        {
+          "command": "cursorGlobalNotepads.setFolder",
+          "when": "view == cursorGlobalNotepads",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "cursorGlobalNotepads.deleteFile",
+          "when": "view == cursorGlobalNotepads && viewItem == file"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "cursorGlobalNotepads.deleteFile",
+        "key": "cmd+backspace",
+        "mac": "cmd+backspace",
+        "when": "view == cursorGlobalNotepads && viewItem == file"
+      }
+    ],
+    "configuration": {
+      "title": "Cursor Global Notepads",
+      "properties": {
+        "cursorGlobalNotepads.folder": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the folder containing your global notes.",
+          "scope": "application"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^18",
+    "typescript": "^5.0.0"
+  }
+}
