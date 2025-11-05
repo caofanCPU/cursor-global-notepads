@@ -73,8 +73,19 @@ export function activate(context: vscode.ExtensionContext) {
 
   // 初始化 + 首次安装提示
   const initFolder = async () => {
-    const status = vscode.window.setStatusBarMessage('D8ger NOTEPADS: Initializing...');
-
+    // 关键：检查是否已初始化过
+    const hasInitialized = context.globalState.get('cursorGlobalNotepads.initialized', false);
+    if (hasInitialized) {
+      // 已初始化 → 直接读取配置
+      const configFolder = vscode.workspace.getConfiguration().get<string>('cursorGlobalNotepads.folder');
+      if (configFolder && fs.existsSync(configFolder)) {
+        notesFolder = configFolder;
+      }
+      return;
+    }
+  
+    const status = vscode.window.setStatusBarMessage('D8GER NOTEPADS: Initializing...');
+  
     try {
       const configFolder = vscode.workspace.getConfiguration().get<string>('cursorGlobalNotepads.folder');
       if (configFolder && fs.existsSync(configFolder)) {
@@ -84,7 +95,7 @@ export function activate(context: vscode.ExtensionContext) {
           fs.mkdirSync(DEFAULT_NOTEPADS_DIR, { recursive: true });
           const welcomePath = path.join(DEFAULT_NOTEPADS_DIR, 'Welcome.md');
           if (!fs.existsSync(welcomePath)) {
-            fs.writeFileSync(welcomePath, `# Welcome to D8ger NOTEPADS\n\nYour global notes are here.\n\nEnjoy!`);
+            fs.writeFileSync(welcomePath, `# Welcome to D8GERNOTEPADS\n\nYour global notes are here.\n\nEnjoy!`);
           }
         }
         notesFolder = DEFAULT_NOTEPADS_DIR;
@@ -95,12 +106,17 @@ export function activate(context: vscode.ExtensionContext) {
         );
       }
       provider.refresh();
-
+  
       status.dispose();
-      vscode.window.showInformationMessage('D8ger NOTEPADS: Ready! Your notes are in ~/.cursor/notepads');
+      // 自动消失提示（3秒）
+      vscode.window.showInformationMessage('D8GER NOTEPADS: Ready! Your notes are in ~/.cursor/notepads', { modal: false })
+        .then(() => {}, () => {});
+      
+      // 标记已初始化
+      await context.globalState.update('cursorGlobalNotepads.initialized', true);
     } catch (err) {
       status.dispose();
-      vscode.window.showErrorMessage('D8ger NOTEPADS: Failed to initialize. Please try setting folder manually.');
+      vscode.window.showErrorMessage('D8ger NOTEPADS: Failed to initialize.');
     }
   };
 
